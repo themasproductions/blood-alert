@@ -1,0 +1,31 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ['blood-alert-phase1.zip', '.github/workflows/build.yml']
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Build
+        run: |
+          npx --yes create-expo-app@latest app --template blank
+          unzip -o blood-alert-phase1.zip -d app
+          cd app
+          npx expo install expo-linear-gradient expo-font @expo-google-fonts/amiri @expo-google-fonts/noto-nastaliq-urdu
+          node -e "const fs=require('fs'),j=require('./app.json');j.expo.name='Blood Alert';j.expo.android={...j.expo.android,package:'com.bloodalert.app'};fs.writeFileSync('app.json',JSON.stringify(j,null,2))"
+          npx expo prebuild -p android
+          cd android
+          ./gradlew assembleRelease
+      - uses: actions/upload-artifact@v5
+        with:
+          name: BloodAlert-apk
+          path: app/android/app/build/outputs/apk/release/app-release.apk
