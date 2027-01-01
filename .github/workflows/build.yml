@@ -18,9 +18,9 @@ jobs:
       - name: Build
         run: |
           npx --yes create-expo-app@latest app --template blank
-          unzip -o blood-alert-phase1.zip -d app
           cd app
           npx expo install expo-linear-gradient expo-font @expo-google-fonts/amiri @expo-google-fonts/noto-nastaliq-urdu
+          unzip -o ../blood-alert-phase1.zip
           node -e "const fs=require('fs'),j=require('./app.json');j.expo.name='Blood Alert';j.expo.android={...j.expo.android,package:'com.bloodalert.app'};fs.writeFileSync('app.json',JSON.stringify(j,null,2))"
           npx expo prebuild -p android
           cd android
